@@ -79,7 +79,7 @@ export default function UserDetailClient({ uid }: { uid: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmAdmin, setConfirmAdmin] = useState(false);
   const [granting, setGranting] = useState(false);
-  const [grantPlan, setGrantPlan] = useState("etoile");
+  const grantPlan = "etoile"; // single paid plan
 
   async function load() {
     try {
@@ -269,7 +269,8 @@ export default function UserDetailClient({ uid }: { uid: string }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-[#1a2332] border-[#3a4757]">
-                {["free", "lune", "etoile", "soleil"].map((p) => (
+                {/* Single paid plan: keep a legacy plan only while this user still has it. */}
+                {Array.from(new Set(["free", "etoile", user.plan ?? "free"])).map((p) => (
                   <SelectItem key={p} value={p} className="text-[#e5e7eb] focus:bg-[#212d40]">
                     {p.charAt(0).toUpperCase() + p.slice(1)}
                   </SelectItem>
@@ -406,18 +407,10 @@ export default function UserDetailClient({ uid }: { uid: string }) {
                 L&apos;app lit ce plan même sans achat store. Le parent doit avoir créé un compte et ouvert l&apos;app une fois.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <Select value={grantPlan} onValueChange={setGrantPlan}>
-                  <SelectTrigger className="w-36 bg-[#0f1621] border-[#3a4757] text-white h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#1a2332] border-[#3a4757]">
-                    {["lune", "etoile", "soleil"].map((p) => (
-                      <SelectItem key={p} value={p} className="text-[#e5e7eb] focus:bg-[#212d40]">
-                        {p.charAt(0).toUpperCase() + p.slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Single paid plan: the free month always grants Étoile. */}
+                <div className="h-9 px-3 flex items-center rounded-md border border-[#3a4757] bg-[#0f1621] text-[#D4AF37] text-sm font-medium">
+                  Étoile
+                </div>
                 <Button
                   onClick={grantMonth}
                   disabled={granting}
